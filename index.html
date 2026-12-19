@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ذاكر بذكاء | Zakir — منصة المذاكرة الذكية بالذكاء الاصطناعي</title>
+
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'Cairo', 'sans-serif'],
+          },
+          colors: {
+            duo: {
+              green: '#58cc02',
+              'green-dark': '#46a302',
+              blue: '#1cb0f6',
+              'blue-dark': '#1490ce',
+              orange: '#ff9600',
+              'orange-dark': '#d97f00',
+              red: '#ff4b4b',
+              'red-dark': '#d93636',
+              purple: '#ce82ff',
+              'purple-dark': '#a55eea',
+              yellow: '#ffc800',
+            },
+            notion: {
+              bg: '#191919',
+              surface: '#202020',
+              card: '#252525',
+              hover: '#2c2c2c',
+              border: '#323232',
+              text: '#ebebeb',
+              muted: '#9b9b9b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body class="font-tajawal antialiased bg-[var(--bg-primary)] text-[var(--text-primary)] min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== GLOBAL HEADER ==================== -->
+  <header id="app-header" class="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-header)] backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Right: Logo -->
+      <button id="btn-go-home" type="button" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-duo-green to-[#2ec4b6] flex items-center justify-center shadow-lg shadow-duo-green/20 group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div class="text-right leading-tight">
+          <div class="font-cairo font-extrabold text-lg sm:text-xl tracking-tight flex items-center gap-1.5">
+            <span>ذاكر بذكاء</span>
+            <span class="text-duo-green font-bold text-sm hidden sm:inline">| Zakir</span>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] hidden sm:block">مساعدك الذكي لتلخيص واختبار ملفات الـ PDF</p>
+        </div>
+      </button>
+
+      <!-- Left: Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- AI Status Badge -->
+        <button id="btn-ai-status" type="button" title="إعدادات الذكاء الاصطناعي"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-cairo font-bold border transition-all hover:opacity-90">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full"></span>
+          <span id="ai-status-text">وضع التجربة</span>
+        </button>
+
+        <!-- Favorites Shortcut -->
+        <button id="btn-header-favorites" type="button" title="الأسئلة المفضلة للمراجعة"
+          class="relative w-10 h-10 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5 text-duo-yellow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+          </svg>
+          <span id="header-fav-count" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] h-5 px-1 rounded-full bg-duo-orange text-white text-[10px] font-cairo font-extrabold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme-toggle" type="button" title="تبديل المظهر (داكن / فاتح)"
+          class="w-10 h-10 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] flex items-center justify-center transition-colors">
+          <svg id="icon-sun" class="w-5 h-5 text-duo-yellow hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 text-duo-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <!-- Settings Button -->
+        <button id="btn-open-settings" type="button" title="إعدادات Gemini API"
+          class="w-10 h-10 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
+        <!-- Primary CTA: Add New File -->
+        <button id="btn-open-upload" type="button"
+          class="duo-btn duo-btn-green px-3.5 sm:px-5 h-10 rounded-xl font-cairo font-bold text-xs sm:text-sm text-white flex items-center gap-2 whitespace-nowrap">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>إضافة ملف جديد</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ---------- DEMO MODE BANNER (shown when no API key) ---------- -->
+    <div id="demo-banner" class="hidden mb-6 rounded-2xl border border-duo-orange/30 bg-duo-orange/10 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-duo-orange/20 text-duo-orange flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-cairo font-bold text-sm text-duo-orange">أنت حالياً في الوضع التجريبي (Demo Mode)</h3>
+          <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+            التطبيق يعمل بكامل مميزاته بتحليل محلي ذكي لملفاتك. لتفعيل قوة <strong>Gemini 3.8 Flash</strong> الكاملة، أضف مفتاح API مجاني من
+            <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" class="underline font-bold text-duo-blue hover:opacity-80">aistudio.google.com</a>.
+          </p>
+        </div>
+      </div>
+      <button id="btn-demo-banner-settings" type="button"
+        class="shrink-0 px-4 py-2 rounded-xl bg-duo-orange/20 hover:bg-duo-orange/30 text-duo-orange font-cairo font-bold text-xs transition-colors">
+        إضافة مفتاح API
+      </button>
+    </div>
+
+    <!-- =========================================================
+         VIEW 1: DASHBOARD (الصفحة الرئيسية)
+    ========================================================== -->
+    <section id="view-dashboard" class="space-y-6 fade-in">
+      <!-- Welcome / Stats Strip -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Welcome Card -->
+        <div class="lg:col-span-5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-duo-green/10 blur-2xl pointer-events-none"></div>
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-cairo font-bold bg-duo-green/15 text-duo-green mb-3">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              كل بياناتك محفوظة محلياً في المتصفح
+            </span>
+            <h1 class="font-cairo font-black text-2xl sm:text-3xl leading-snug">
+              ذاكر بذكاء، <span class="text-duo-green">وليس بجهد أكبر</span>
+            </h1>
+            <p class="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
+              ارفع ملفات الـ PDF الخاصة بدروسك، واحصل فوراً على ملخصات منظمة، خرائط ذهنية تفاعلية، واختبارات ذكية مبنية حصرياً من محتوى ملفاتك.
+            </p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <button id="btn-dash-upload" type="button" class="duo-btn duo-btn-blue px-4 py-2.5 rounded-xl font-cairo font-bold text-sm text-white flex items-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              رفع ملفات PDF
+            </button>
+            <button id="btn-dash-sample" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-sm transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4 text-duo-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+              استعادة ملف تجريبي
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between card-hover">
+            <div class="w-10 h-10 rounded-xl bg-duo-blue/15 text-duo-blue flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div id="stat-total-files" class="font-cairo font-black text-2xl sm:text-3xl">0</div>
+              <div class="text-xs text-[var(--text-muted)] font-medium mt-0.5">ملفات مرفوعة</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between card-hover">
+            <div class="w-10 h-10 rounded-xl bg-duo-green/15 text-duo-green flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </div>
+            <div>
+              <div id="stat-avg-score" class="font-cairo font-black text-2xl sm:text-3xl">0%</div>
+              <div class="text-xs text-[var(--text-muted)] font-medium mt-0.5">متوسط الدرجات</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between card-hover">
+            <div class="w-10 h-10 rounded-xl bg-duo-purple/15 text-duo-purple flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <div id="stat-total-quizzes" class="font-cairo font-black text-2xl sm:text-3xl">0</div>
+              <div class="text-xs text-[var(--text-muted)] font-medium mt-0.5">اختبارات مكتملة</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex flex-col justify-between card-hover">
+            <div class="w-10 h-10 rounded-xl bg-duo-yellow/15 text-duo-yellow flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div>
+              <div id="stat-total-favorites" class="font-cairo font-black text-2xl sm:text-3xl">0</div>
+              <div class="text-xs text-[var(--text-muted)] font-medium mt-0.5">أسئلة للمراجعة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Quick Drop Zone -->
+      <div id="dash-dropzone" class="rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-duo-green/70 bg-[var(--bg-surface)]/70 p-5 sm:p-6 transition-all cursor-pointer group">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center sm:text-right flex-col sm:flex-row">
+            <div class="w-12 h-12 rounded-2xl bg-duo-green/15 text-duo-green flex items-center justify-center group-hover:scale-110 transition-transform shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <p class="font-cairo font-bold text-sm sm:text-base">اسحب وأفلت ملفات الـ PDF هنا مباشرة</p>
+              <p class="text-xs text-[var(--text-muted)] mt-0.5">يدعم رفع أكثر من ملف في نفس الوقت • قراءة النصوص تتم بالكامل داخل متصفحك بخصوصية تامة</p>
+            </div>
+          </div>
+          <span class="px-4 py-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] text-xs font-cairo font-bold group-hover:border-duo-green group-hover:text-duo-green transition-colors shrink-0">
+            اختر ملفات
+          </span>
+        </div>
+      </div>
+
+      <!-- Toolbar: Title, Search, Sort -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-2.5">
+          <h2 class="font-cairo font-extrabold text-xl">ملفاتي الدراسية</h2>
+          <span id="files-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-cairo font-bold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)]">0</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-[var(--text-muted)] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="input-search-files" type="text" placeholder="ابحث في ملفاتك..."
+              class="w-full pr-9 pl-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-sm focus:outline-none focus:border-duo-blue transition-colors" />
+          </div>
+          <select id="select-sort-files"
+            class="px-3 py-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] text-xs sm:text-sm font-cairo font-semibold focus:outline-none focus:border-duo-blue">
+            <option value="recent">الأحدث دراسة</option>
+            <option value="progress">الأعلى تقدماً</option>
+            <option value="name">الاسم (أ - ي)</option>
+            <option value="pages">عدد الصفحات</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="files-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="files-empty" class="hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-10 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[var(--bg-card)] border border-[var(--border-color)] flex items-center justify-center mb-4">
+          <svg class="w-8 h-8 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </div>
+        <h3 class="font-cairo font-bold text-lg mb-1">لا توجد ملفات مطابقة بعد</h3>
+        <p class="text-sm text-[var(--text-muted)] mb-5">ابدأ برفع أول ملف PDF وسنحوله لك إلى ملخص شامل واختبارات تفاعلية.</p>
+        <button id="btn-empty-upload" type="button" class="duo-btn duo-btn-green px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+          إضافة ملف جديد
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: FILE WORKSPACE (الملخص + مولد الاختبار + المفضلة + السجل)
+    ========================================================== -->
+    <section id="view-workspace" class="hidden space-y-6 fade-in">
+      <!-- Top Breadcrumb & File Header -->
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <button id="btn-back-dashboard" type="button" class="inline-flex items-center gap-2 text-sm font-cairo font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            العودة للصفحة الرئيسية
+          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="ws-demo-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-cairo font-bold bg-duo-purple/15 text-duo-purple">
+              ملف تجريبي جاهز
+            </span>
+            <button id="btn-regenerate-summary" type="button"
+              class="px-3 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-xs font-cairo font-bold flex items-center gap-1.5 transition-colors">
+              <svg class="w-3.5 h-3.5 text-duo-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              إعادة توليد الملخص
+            </button>
+            <button id="btn-download-pdf" type="button"
+              class="duo-btn duo-btn-blue px-3.5 py-1.5 rounded-xl text-xs font-cairo font-bold text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              تحميل الملخص كـ PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-duo-blue/15 text-duo-blue flex items-center justify-center shrink-0">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h1 id="ws-file-title" class="font-cairo font-black text-xl sm:text-2xl truncate">اسم الملف</h1>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)] mt-1.5">
+                <span id="ws-file-pages">0 صفحة</span>
+                <span id="ws-file-words">0 كلمة</span>
+                <span id="ws-file-chapters">0 فصول</span>
+                <span id="ws-file-last-studied">آخر دراسة: الآن</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 sm:gap-5 bg-[var(--bg-card)] border border-[var(--border-color)] rounded-2xl px-4 py-3 shrink-0">
+            <div class="text-center">
+              <div id="ws-progress-text" class="font-cairo font-black text-lg text-duo-green">0%</div>
+              <div class="text-[11px] text-[var(--text-muted)]">تقدم المذاكرة</div>
+            </div>
+            <div class="w-px h-8 bg-[var(--border-color)]"></div>
+            <div class="text-center">
+              <div id="ws-best-score" class="font-cairo font-black text-lg text-duo-blue">--</div>
+              <div class="text-[11px] text-[var(--text-muted)]">أفضل درجة</div>
+            </div>
+            <div class="w-px h-8 bg-[var(--border-color)]"></div>
+            <div class="text-center">
+              <div id="ws-avg-score" class="font-cairo font-black text-lg text-duo-purple">--</div>
+              <div class="text-[11px] text-[var(--text-muted)]">المتوسط</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mt-4 h-2.5 rounded-full bg-[var(--bg-card)] overflow-hidden">
+          <div id="ws-progress-bar" class="h-full rounded-full bg-gradient-to-l from-duo-green to-[#2ec4b6] transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Primary Workspace Tabs -->
+      <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-color)]">
+        <button data-ws-mode="summary" type="button" class="ws-mode-tab active flex-1 min-w-[120px] py-2.5 px-3 rounded-xl font-cairo font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          الملخص الذكي
+        </button>
+        <button data-ws-mode="quiz-builder" type="button" class="ws-mode-tab flex-1 min-w-[120px] py-2.5 px-3 rounded-xl font-cairo font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          مولد الاختبار
+        </button>
+        <button data-ws-mode="favorites" type="button" class="ws-mode-tab flex-1 min-w-[120px] py-2.5 px-3 rounded-xl font-cairo font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          المفضلة <span id="ws-fav-count-pill" class="px-1.5 py-0.5 rounded-full text-[10px] bg-duo-yellow/20 text-duo-yellow">0</span>
+        </button>
+        <button data-ws-mode="history" type="button" class="ws-mode-tab flex-1 min-w-[120px] py-2.5 px-3 rounded-xl font-cairo font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          سجل الدرجات
+        </button>
+      </div>
+
+      <!-- ===== WORKSPACE PANEL A: SUMMARY (4 TABS) ===== -->
+      <div id="ws-panel-summary" class="space-y-4">
+        <!-- 4 Summary Sub-Tabs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button data-summary-tab="comprehensive" type="button" class="summary-subtab active rounded-xl border p-3 text-right transition-all">
+            <div class="flex items-center gap-2 font-cairo font-bold text-xs sm:text-sm">
+              <span class="w-7 h-7 rounded-lg bg-duo-blue/15 text-duo-blue flex items-center justify-center shrink-0">أ</span>
+              <span>ملخص شامل</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1 pr-9">هيكل منظم بالعناوين</p>
+          </button>
+
+          <button data-summary-tab="quick" type="button" class="summary-subtab rounded-xl border p-3 text-right transition-all">
+            <div class="flex items-center gap-2 font-cairo font-bold text-xs sm:text-sm">
+              <span class="w-7 h-7 rounded-lg bg-duo-orange/15 text-duo-orange flex items-center justify-center shrink-0">ب</span>
+              <span>ليلة الامتحان</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1 pr-9">ملخص سريع (حتى 15 نقطة)</p>
+          </button>
+
+          <button data-summary-tab="mindmap" type="button" class="summary-subtab rounded-xl border p-3 text-right transition-all">
+            <div class="flex items-center gap-2 font-cairo font-bold text-xs sm:text-sm">
+              <span class="w-7 h-7 rounded-lg bg-duo-purple/15 text-duo-purple flex items-center justify-center shrink-0">ج</span>
+              <span>خريطة ذهنية</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1 pr-9">شجرة موضوعات تفاعلية</p>
+          </button>
+
+          <button data-summary-tab="glossary" type="button" class="summary-subtab rounded-xl border p-3 text-right transition-all">
+            <div class="flex items-center gap-2 font-cairo font-bold text-xs sm:text-sm">
+              <span class="w-7 h-7 rounded-lg bg-duo-green/15 text-duo-green flex items-center justify-center shrink-0">د</span>
+              <span>مصطلحات مهمة</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1 pr-9">المصطلح + التعريف + المثال</p>
+          </button>
+        </div>
+
+        <!-- Summary Content Container -->
+        <div id="summary-content-card" class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-7 min-h-[340px]">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- ===== WORKSPACE PANEL B: QUIZ BUILDER (أهم جزء) ===== -->
+      <div id="ws-panel-quiz-builder" class="hidden">
+        <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-8 max-w-4xl mx-auto">
+          <div class="flex items-start justify-between gap-4 mb-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-cairo font-bold bg-duo-green/15 text-duo-green mb-2">
+                مبني حصرياً من محتوى الـ PDF
+              </span>
+              <h2 class="font-cairo font-black text-2xl">صمّم اختبارك المخصص</h2>
+              <p class="text-sm text-[var(--text-muted)] mt-1">اختر إعدادات الاختبار وسنجهز لك أسئلة دقيقة مع تفسير واقتباس حرفي ورقم الصفحة.</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-duo-purple to-duo-blue text-white flex items-center justify-center shrink-0 hidden sm:flex shadow-lg shadow-duo-purple/20">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <!-- 1. Question Count -->
+            <div>
+              <label class="block font-cairo font-bold text-sm mb-2.5">1. عدد الأسئلة</label>
+              <div class="grid grid-cols-4 gap-2.5" id="qb-count-group">
+                <button type="button" data-value="5" class="qb-option rounded-xl border py-3 font-cairo font-extrabold text-base">5</button>
+                <button type="button" data-value="10" class="qb-option active rounded-xl border py-3 font-cairo font-extrabold text-base">10</button>
+                <button type="button" data-value="15" class="qb-option rounded-xl border py-3 font-cairo font-extrabold text-base">15</button>
+                <button type="button" data-value="20" class="qb-option rounded-xl border py-3 font-cairo font-extrabold text-base">20</button>
+              </div>
+            </div>
+
+            <!-- 2. Difficulty Level -->
+            <div>
+              <label class="block font-cairo font-bold text-sm mb-2.5">2. مستوى الصعوبة</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="qb-difficulty-group">
+                <button type="button" data-value="easy" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm flex items-center justify-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-duo-green"></span> سهل
+                </button>
+                <button type="button" data-value="medium" class="qb-option active rounded-xl border py-3 px-3 font-cairo font-bold text-sm flex items-center justify-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-duo-orange"></span> متوسط
+                </button>
+                <button type="button" data-value="hard" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm flex items-center justify-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-duo-red"></span> صعب
+                </button>
+                <button type="button" data-value="mixed" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm flex items-center justify-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-duo-purple"></span> مختلط
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Question Type -->
+            <div>
+              <label class="block font-cairo font-bold text-sm mb-2.5">3. نوع الأسئلة</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="qb-type-group">
+                <button type="button" data-value="mcq" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm">اختيارات متعددة</button>
+                <button type="button" data-value="tf" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm">صح وخطأ</button>
+                <button type="button" data-value="fill" class="qb-option rounded-xl border py-3 px-3 font-cairo font-bold text-sm">أكمل الفراغ</button>
+                <button type="button" data-value="mixed" class="qb-option active rounded-xl border py-3 px-3 font-cairo font-bold text-sm">مختلط (الكل)</button>
+              </div>
+            </div>
+
+            <!-- 4. Focus -->
+            <div>
+              <label class="block font-cairo font-bold text-sm mb-2.5">4. نطاق التركيز</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="qb-focus-group">
+                <button type="button" data-value="all" class="qb-option active rounded-xl border py-3 px-4 font-cairo font-bold text-sm text-center">كل الملف</button>
+                <button type="button" data-value="chapter" class="qb-option rounded-xl border py-3 px-4 font-cairo font-bold text-sm text-center">فصل معين</button>
+                <button type="button" data-value="hard" class="qb-option rounded-xl border py-3 px-4 font-cairo font-bold text-sm text-center">النقاط الصعبة فقط</button>
+              </div>
+              <div id="qb-chapter-wrap" class="hidden mt-3 fade-in">
+                <label class="block text-xs text-[var(--text-muted)] mb-1.5 font-cairo font-semibold">اختر الفصل أو القسم:</label>
+                <select id="qb-chapter-select" class="w-full px-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-sm font-cairo font-semibold focus:outline-none focus:border-duo-blue"></select>
+              </div>
+            </div>
+
+            <!-- Builder Summary Strip -->
+            <div class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="text-xs sm:text-sm text-[var(--text-secondary)]">
+                <span class="font-cairo font-bold text-[var(--text-primary)]">ملخص الإعداد: </span>
+                <span id="qb-summary-preview">10 أسئلة • متوسط • مختلط • كل الملف</span>
+                <div class="text-[11px] text-[var(--text-muted)] mt-1">مؤقت لكل سؤال: 60 ثانية • تصحيح فوري + اقتباس حرفي + رقم الصفحة</div>
+              </div>
+              <button id="btn-start-quiz" type="button"
+                class="duo-btn duo-btn-green px-7 py-3.5 rounded-xl font-cairo font-extrabold text-sm sm:text-base text-white flex items-center justify-center gap-2 shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                ابدأ الاختبار الآن
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz AI Skeleton Loading State -->
+        <div id="quiz-loading-state" class="hidden mt-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-8 max-w-4xl mx-auto">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-10 h-10 rounded-xl bg-duo-purple/20 text-duo-purple flex items-center justify-center animate-pulse">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <h3 id="quiz-loading-title" class="font-cairo font-bold text-base">جاري قراءة الـ PDF وتوليد الأسئلة...</h3>
+              <p id="quiz-loading-sub" class="text-xs text-[var(--text-muted)]">الذكاء الاصطناعي يتحقق من كل سؤال واقتباسه الحرفي من الملف</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="skeleton h-6 w-3/4 rounded-lg"></div>
+            <div class="skeleton h-12 w-full rounded-xl"></div>
+            <div class="skeleton h-12 w-full rounded-xl"></div>
+            <div class="skeleton h-12 w-5/6 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== WORKSPACE PANEL C: FAVORITES (المفضلة) ===== -->
+      <div id="ws-panel-favorites" class="hidden space-y-4"></div>
+
+      <!-- ===== WORKSPACE PANEL D: HISTORY (سجل الدرجات) ===== -->
+      <div id="ws-panel-history" class="hidden space-y-4"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: QUIZ MODE (وضع الاختبار)
+    ========================================================== -->
+    <section id="view-quiz" class="hidden max-w-3xl mx-auto space-y-5 fade-in">
+      <!-- Quiz Header Bar -->
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <span id="quiz-progress-label" class="font-cairo font-extrabold text-sm sm:text-base">سؤال 1 من 10</span>
+            <span id="quiz-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-cairo font-bold bg-duo-blue/15 text-duo-blue">اختبار مخصص</span>
+          </div>
+
+          <!-- Timers -->
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div id="quiz-q-timer-wrap" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] font-cairo font-extrabold text-sm tabular-nums">
+              <svg class="w-4 h-4 text-duo-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="quiz-q-timer">60</span>
+              <span class="text-[11px] text-[var(--text-muted)]">ث</span>
+            </div>
+            <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] font-cairo font-bold text-xs text-[var(--text-muted)] tabular-nums">
+              الإجمالي: <span id="quiz-total-timer" class="text-[var(--text-primary)]">00:00</span>
+            </div>
+            <button id="btn-quiz-finish-early" type="button"
+              class="px-3 py-1.5 rounded-xl border border-duo-red/30 bg-duo-red/10 hover:bg-duo-red/20 text-duo-red font-cairo font-bold text-xs transition-colors">
+              إنهاء الاختبار
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Progress Bar -->
+        <div class="h-3 rounded-full bg-[var(--bg-card)] overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-l from-duo-green to-[#2ec4b6] transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-8 shadow-sm">
+        <!-- Question Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-type-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-cairo font-bold bg-duo-purple/15 text-duo-purple">اختيارات متعددة</span>
+            <span id="q-diff-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-cairo font-bold bg-duo-orange/15 text-duo-orange">متوسط</span>
+            <span id="q-chapter-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-cairo font-bold bg-[var(--bg-card)] border border-[var(--border-color)] text-[var(--text-muted)]">الفصل الأول</span>
+          </div>
+          <button id="btn-q-fav-top" type="button" title="أضف للمفضلة للمراجعة"
+            class="px-2.5 py-1 rounded-lg border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] text-xs font-cairo font-bold flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>حفظ للمراجعة</span>
+          </button>
+        </div>
+
+        <!-- Question Text -->
+        <h2 id="q-text" class="font-cairo font-bold text-lg sm:text-2xl leading-relaxed mb-6">نص السؤال يظهر هنا</h2>
+
+        <!-- Answer Area (dynamically populated) -->
+        <div id="q-answer-area" class="space-y-3"></div>
+
+        <!-- Instant Feedback Panel (shown after answering) -->
+        <div id="q-feedback-panel" class="hidden mt-6 rounded-2xl border p-5 space-y-3.5 fade-in">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div id="fb-icon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"></div>
+              <div>
+                <h3 id="fb-title" class="font-cairo font-extrabold text-base sm:text-lg">إجابة صحيحة!</h3>
+                <p id="fb-subtitle" class="text-xs text-[var(--text-muted)]"></p>
+              </div>
+            </div>
+            <button id="btn-fb-favorite" type="button"
+              class="px-3.5 py-2 rounded-xl border text-xs font-cairo font-bold flex items-center gap-1.5 transition-all">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span id="btn-fb-favorite-text">أضف للمفضلة للمراجعة</span>
+            </button>
+          </div>
+
+          <!-- Simple Arabic Explanation -->
+          <div class="rounded-xl bg-[var(--bg-surface)]/80 border border-[var(--border-color)] p-3.5">
+            <div class="text-xs font-cairo font-bold text-duo-blue mb-1">التفسير الكامل بالعربي البسيط:</div>
+            <p id="fb-explanation" class="text-sm leading-relaxed"></p>
+          </div>
+
+          <!-- Verbatim Quote from PDF + Page Number -->
+          <div class="rounded-xl bg-[var(--bg-card)] border-r-4 border-duo-purple p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-cairo font-bold text-duo-purple">الاقتباس الحرفي من الـ PDF:</span>
+              <span id="fb-page-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-cairo font-extrabold bg-duo-purple/15 text-duo-purple">صفحة 1</span>
+            </div>
+            <blockquote id="fb-quote" class="text-sm italic text-[var(--text-secondary)] leading-relaxed"></blockquote>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="mt-6 pt-5 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button id="btn-q-skip" type="button"
+              class="px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-sm transition-colors">
+              تخطي
+            </button>
+            <button id="btn-q-submit-fill" type="button" class="hidden duo-btn duo-btn-blue px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+              تأكيد الإجابة
+            </button>
+          </div>
+          <button id="btn-q-next" type="button" class="hidden duo-btn duo-btn-green px-6 py-2.5 rounded-xl font-cairo font-extrabold text-sm text-white flex items-center gap-2">
+            <span>السؤال التالي</span>
+            <svg class="w-4 h-4 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-[11px] text-[var(--text-muted)]">
+        اختصارات لوحة المفاتيح: اضغط <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-color)]">1-4</kbd> للاختيار • <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-color)]">Enter</kbd> للسؤال التالي
+      </p>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: RESULTS & ANALYTICS (النتائج والتحليلات)
+    ========================================================== -->
+    <section id="view-results" class="hidden max-w-4xl mx-auto space-y-6 fade-in">
+      <!-- Score Hero Card -->
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6 sm:p-8">
+        <div class="flex flex-col md:flex-row items-center gap-7">
+          <!-- Circular Progress Animation -->
+          <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+            <svg class="w-44 h-44 -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" stroke="var(--bg-card)" stroke-width="10" fill="none" />
+              <circle id="res-progress-ring" cx="60" cy="60" r="52" stroke="#58cc02" stroke-width="10" fill="none"
+                stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"
+                class="transition-all duration-1000 ease-out" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="res-score-percent" class="font-cairo font-black text-4xl">0%</span>
+              <span id="res-score-fraction" class="text-xs text-[var(--text-muted)] font-bold mt-0.5">0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Summary & Actions -->
+          <div class="flex-1 text-center md:text-right space-y-3">
+            <div id="res-grade-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-cairo font-extrabold text-sm">
+              ممتاز
+            </div>
+            <h2 id="res-headline" class="font-cairo font-black text-2xl sm:text-3xl">أداء رائع جداً!</h2>
+            <p id="res-subtext" class="text-sm text-[var(--text-secondary)]">لقد أتممت الاختبار بنجاح وتم حفظ نتيجتك في سجل الملف.</p>
+
+            <!-- Stat Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
+              <div class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3 text-center">
+                <div id="res-correct-count" class="font-cairo font-black text-xl text-duo-green">0</div>
+                <div class="text-[11px] text-[var(--text-muted)]">صحيحة</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3 text-center">
+                <div id="res-wrong-count" class="font-cairo font-black text-xl text-duo-red">0</div>
+                <div class="text-[11px] text-[var(--text-muted)]">خاطئة</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3 text-center">
+                <div id="res-skipped-count" class="font-cairo font-black text-xl text-duo-orange">0</div>
+                <div class="text-[11px] text-[var(--text-muted)]">تم تخطيها</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg-card)] border border-[var(--border-color)] p-3 text-center">
+                <div id="res-total-time" class="font-cairo font-black text-xl text-duo-blue">00:00</div>
+                <div class="text-[11px] text-[var(--text-muted)]">الوقت الكلي</div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-3">
+              <button id="btn-res-retry" type="button" class="duo-btn duo-btn-green px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+                إعادة الاختبار
+              </button>
+              <button id="btn-res-review-wrong" type="button" class="duo-btn duo-btn-orange px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+                مراجعة الأخطاء فقط
+              </button>
+              <button id="btn-res-back-workspace" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-sm transition-colors">
+                العودة للملخص
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- File Score Analytics Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-[var(--text-muted)]">أفضل درجة لهذا الملف</div>
+            <div id="res-best-score" class="font-cairo font-black text-2xl text-duo-green mt-0.5">0%</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-duo-green/15 text-duo-green flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-[var(--text-muted)]">متوسط درجاتك في الملف</div>
+            <div id="res-avg-score" class="font-cairo font-black text-2xl text-duo-blue mt-0.5">0%</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-duo-blue/15 text-duo-blue flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-4 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-[var(--text-muted)]">عدد المحاولات</div>
+            <div id="res-attempts-count" class="font-cairo font-black text-2xl text-duo-purple mt-0.5">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-duo-purple/15 text-duo-purple flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrong & Skipped Answers Review List -->
+      <div class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:p-6">
+        <h3 class="font-cairo font-extrabold text-lg mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-duo-red"></span>
+          مراجعة الأخطاء والأسئلة التي تم تخطيها
+        </h3>
+        <div id="res-wrong-list" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-[var(--border-color)] py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+      <div class="font-cairo font-bold">ذاكر بذكاء | Zakir — تجربة مذاكرة عربية ذكية 100% داخل المتصفح</div>
+      <div>تعمل جميع البيانات محلياً في LocalStorage • مدعوم بـ PDF.js و Gemini 3.8 Flash</div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: UPLOAD & PROCESSING ==================== -->
+  <div id="modal-upload" class="modal-backdrop hidden">
+    <div class="modal-panel max-w-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-cairo font-extrabold text-xl">إضافة ملفات PDF جديدة</h3>
+        <button data-close-modal="modal-upload" type="button" class="modal-close-btn">✕</button>
+      </div>
+
+      <div id="upload-dropzone" class="rounded-2xl border-2 border-dashed border-[var(--border-color)] hover:border-duo-green bg-[var(--bg-card)] p-8 text-center transition-all cursor-pointer">
+        <input id="input-pdf-files" type="file" accept="application/pdf,.pdf" multiple class="hidden" />
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-duo-green/15 text-duo-green flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p class="font-cairo font-bold text-base mb-1">اسحب ملفات PDF وأفلتها هنا</p>
+        <p class="text-xs text-[var(--text-muted)] mb-4">أو اضغط لاختيار ملف أو أكثر من جهازك (حتى 50MB لكل ملف)</p>
+        <span class="duo-btn duo-btn-green inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+          اختر ملفات PDF
+        </span>
+      </div>
+
+      <!-- Extraction Progress Queue -->
+      <div id="upload-progress-list" class="hidden mt-5 space-y-3 max-h-60 overflow-y-auto pr-1"></div>
+
+      <div class="mt-5 flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span>يتم استخراج النصوص عبر <strong class="text-[var(--text-secondary)]">pdf.js</strong> محلياً بدون رفع الملف لأي خادم.</span>
+        <button data-close-modal="modal-upload" type="button" class="px-4 py-2 rounded-xl border border-[var(--border-color)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-xs text-[var(--text-primary)]">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GEMINI API SETTINGS ==================== -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-panel max-w-lg">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-duo-purple/15 text-duo-purple flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="font-cairo font-extrabold text-xl">إعدادات Gemini API</h3>
+        </div>
+        <button data-close-modal="modal-settings" type="button" class="modal-close-btn">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Instructions -->
+        <div class="rounded-xl bg-duo-blue/10 border border-duo-blue/25 p-4 text-xs sm:text-sm space-y-1.5">
+          <p class="font-cairo font-bold text-duo-blue">كيف تحصل على مفتاح مجاني في 30 ثانية؟</p>
+          <ol class="list-decimal list-inside space-y-1 text-[var(--text-secondary)]">
+            <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-bold text-duo-blue">aistudio.google.com/apikey</a></li>
+            <li>سجّل الدخول بحساب Google ثم اضغط <strong>Create API Key</strong></li>
+            <li>انسخ المفتاح والصقه في الحقل بالأسفل</li>
+          </ol>
+        </div>
+
+        <!-- API Key Input -->
+        <div>
+          <label for="input-api-key" class="block font-cairo font-bold text-sm mb-1.5">مفتاح Gemini API Key</label>
+          <div class="relative">
+            <input id="input-api-key" type="password" dir="ltr" placeholder="AIzaSy..."
+              class="w-full pl-11 pr-4 py-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-sm font-mono focus:outline-none focus:border-duo-blue" />
+            <button id="btn-toggle-key-vis" type="button" title="إظهار / إخفاء"
+              class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] mt-1.5">يُحفظ المفتاح محلياً داخل متصفحك (LocalStorage) فقط ولا يُرسل إلا مباشرة إلى خوادم Google Gemini.</p>
+        </div>
+
+        <!-- Model Selection -->
+        <div>
+          <label for="select-gemini-model" class="block font-cairo font-bold text-sm mb-1.5">النموذج المستخدم</label>
+          <select id="select-gemini-model" class="w-full px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] text-sm font-mono focus:outline-none focus:border-duo-blue">
+            <option value="gemini-3.8-flash" selected>gemini-3.8-flash (الافتراضي — موصى به)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (بديل مجاني مستقر)</option>
+          </select>
+        </div>
+
+        <!-- Status box -->
+        <div id="settings-test-status" class="hidden rounded-xl p-3 text-xs font-cairo font-bold"></div>
+
+        <!-- Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-test-api" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-xs transition-colors">
+              اختبار الاتصال
+            </button>
+            <button id="btn-clear-api" type="button" class="px-3 py-2.5 rounded-xl text-duo-red hover:bg-duo-red/10 font-cairo font-bold text-xs transition-colors">
+              مسح المفتاح
+            </button>
+          </div>
+          <button id="btn-save-api" type="button" class="duo-btn duo-btn-green px-6 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+            حفظ الإعدادات
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ALL FAVORITES ==================== -->
+  <div id="modal-favorites" class="modal-backdrop hidden">
+    <div class="modal-panel max-w-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-cairo font-extrabold text-xl flex items-center gap-2">
+          <svg class="w-5 h-5 text-duo-yellow" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          الأسئلة المفضلة للمراجعة
+        </h3>
+        <button data-close-modal="modal-favorites" type="button" class="modal-close-btn">✕</button>
+      </div>
+      <div id="modal-favorites-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="mt-4 pt-4 border-t border-[var(--border-color)] flex items-center justify-between gap-2">
+        <button id="btn-quiz-all-favorites" type="button" class="duo-btn duo-btn-orange px-4 py-2 rounded-xl font-cairo font-bold text-xs text-white">
+          اختبر نفسي في المفضلة
+        </button>
+        <button data-close-modal="modal-favorites" type="button" class="px-4 py-2 rounded-xl border border-[var(--border-color)] font-cairo font-bold text-xs">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DELETE CONFIRMATION ==================== -->
+  <div id="modal-delete" class="modal-backdrop hidden">
+    <div class="modal-panel max-w-md text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-duo-red/15 text-duo-red flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </div>
+      <h3 class="font-cairo font-extrabold text-xl mb-1.5">حذف الملف؟</h3>
+      <p id="delete-modal-text" class="text-sm text-[var(--text-secondary)] mb-6">هل أنت متأكد من حذف هذا الملف مع جميع ملخصاته وسجل درجاته؟</p>
+      <div class="flex items-center justify-center gap-3">
+        <button data-close-modal="modal-delete" type="button" class="px-5 py-2.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)] font-cairo font-bold text-sm">
+          إلغاء
+        </button>
+        <button id="btn-confirm-delete" type="button" class="duo-btn duo-btn-red px-5 py-2.5 rounded-xl font-cairo font-bold text-sm text-white">
+          نعم، احذف الملف
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="pdf-worker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

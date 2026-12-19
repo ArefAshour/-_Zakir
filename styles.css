@@ -1,0 +1,533 @@
+/* ============================================================
+   ذاكر بذكاء | Zakir — Custom Styles (Notion + Duolingo Aesthetic)
+   ============================================================ */
+
+:root {
+  /* Light Theme (Warm Notion Paper) */
+  --bg-primary: #f7f6f3;
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-surface: #ffffff;
+  --bg-card: #f2f1ed;
+  --bg-hover: #e9e7e1;
+  --border-color: #e2e0da;
+  --text-primary: #1f1f1f;
+  --text-secondary: #4a4a4a;
+  --text-muted: #787774;
+  --skeleton-base: #ebeae6;
+  --skeleton-shine: #f6f5f2;
+  --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+html.dark {
+  /* Dark Theme (Sleek Notion Charcoal) */
+  --bg-primary: #191919;
+  --bg-header: rgba(25, 25, 25, 0.88);
+  --bg-surface: #202020;
+  --bg-card: #282828;
+  --bg-hover: #313131;
+  --border-color: #333333;
+  --text-primary: #ececec;
+  --text-secondary: #c4c4c4;
+  --text-muted: #8f8f8f;
+  --skeleton-base: #2a2a2a;
+  --skeleton-shine: #363636;
+  --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Tajawal', 'Cairo', sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, button, .font-cairo {
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ==================== DUOLINGO TACTILE 3D BUTTONS ==================== */
+.duo-btn {
+  position: relative;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  user-select: none;
+}
+
+.duo-btn:active {
+  transform: translateY(3px);
+}
+
+.duo-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.duo-btn-green {
+  background: #58cc02;
+  box-shadow: 0 4px 0 #46a302;
+}
+.duo-btn-green:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.duo-btn-green:active:not(:disabled) {
+  box-shadow: 0 1px 0 #46a302;
+}
+
+.duo-btn-blue {
+  background: #1cb0f6;
+  box-shadow: 0 4px 0 #148ec9;
+}
+.duo-btn-blue:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.duo-btn-blue:active:not(:disabled) {
+  box-shadow: 0 1px 0 #148ec9;
+}
+
+.duo-btn-orange {
+  background: #ff9600;
+  box-shadow: 0 4px 0 #d17a00;
+}
+.duo-btn-orange:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.duo-btn-orange:active:not(:disabled) {
+  box-shadow: 0 1px 0 #d17a00;
+}
+
+.duo-btn-red {
+  background: #ff4b4b;
+  box-shadow: 0 4px 0 #cc3535;
+}
+.duo-btn-red:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.duo-btn-red:active:not(:disabled) {
+  box-shadow: 0 1px 0 #cc3535;
+}
+
+/* ==================== CARDS & INTERACTIONS ==================== */
+.card-hover {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+  border-color: rgba(88, 204, 2, 0.35);
+}
+
+.file-card {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.file-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(28, 176, 246, 0.5);
+  box-shadow: var(--shadow-soft);
+}
+
+.dropzone-active {
+  border-color: #58cc02 !important;
+  background-color: rgba(88, 204, 2, 0.1) !important;
+  transform: scale(1.01);
+}
+
+/* ==================== WORKSPACE & SUMMARY TABS ==================== */
+.ws-mode-tab {
+  color: var(--text-muted);
+  background: transparent;
+}
+.ws-mode-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+.ws-mode-tab.active {
+  color: #ffffff;
+  background: #1cb0f6;
+  box-shadow: 0 3px 0 #148ec9;
+}
+
+.summary-subtab {
+  border-color: var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+.summary-subtab:hover {
+  background: var(--bg-hover);
+}
+.summary-subtab.active {
+  border-color: #1cb0f6;
+  background: rgba(28, 176, 246, 0.1);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px rgba(28, 176, 246, 0.25);
+}
+
+/* ==================== QUIZ BUILDER OPTIONS ==================== */
+.qb-option {
+  border-color: var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.qb-option:hover {
+  border-color: #1cb0f6;
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.qb-option.active {
+  border-color: #1cb0f6;
+  background: rgba(28, 176, 246, 0.14);
+  color: #1cb0f6;
+  box-shadow: 0 3px 0 rgba(28, 176, 246, 0.35);
+}
+
+/* ==================== QUIZ ANSWER OPTIONS ==================== */
+.quiz-option {
+  width: 100%;
+  text-align: right;
+  border: 2px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+}
+.quiz-option:hover:not(:disabled) {
+  border-color: #1cb0f6;
+  background: rgba(28, 176, 246, 0.08);
+  transform: translateY(-1px);
+}
+.quiz-option:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.quiz-option.selected-correct {
+  border-color: #58cc02 !important;
+  background: rgba(88, 204, 2, 0.15) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 3px 0 rgba(88, 204, 2, 0.4) !important;
+}
+.quiz-option.selected-wrong {
+  border-color: #ff4b4b !important;
+  background: rgba(255, 75, 75, 0.14) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 3px 0 rgba(255, 75, 75, 0.4) !important;
+}
+.quiz-option.reveal-correct {
+  border-color: #58cc02 !important;
+  background: rgba(88, 204, 2, 0.12) !important;
+}
+.quiz-option:disabled {
+  cursor: default;
+}
+
+.quiz-option-key {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Timer warning pulse */
+.timer-danger {
+  border-color: #ff4b4b !important;
+  color: #ff4b4b !important;
+  background: rgba(255, 75, 75, 0.12) !important;
+  animation: pulseTimer 0.9s infinite;
+}
+
+@keyframes pulseTimer {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* ==================== INTERACTIVE MIND MAP (RTL TREE) ==================== */
+.mindmap-wrapper {
+  overflow-x: auto;
+  padding: 16px 8px;
+}
+
+.mm-root-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #58cc02, #1cb0f6);
+  color: #ffffff;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 6px 20px rgba(28, 176, 246, 0.25);
+}
+
+.mm-branch-list {
+  position: relative;
+  margin-right: 26px;
+  padding-right: 26px;
+  margin-top: 16px;
+  border-right: 2.5px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mm-branch-item {
+  position: relative;
+}
+
+.mm-branch-item::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  right: -28px;
+  width: 26px;
+  height: 2.5px;
+  background: var(--border-color);
+}
+
+.mm-node-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-card);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.mm-node-card:hover {
+  border-color: var(--node-accent, #ce82ff);
+  background: var(--bg-hover);
+}
+
+.mm-node-toggle {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.mm-children {
+  position: relative;
+  margin-right: 22px;
+  padding-right: 20px;
+  margin-top: 10px;
+  border-right: 2px dashed var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mm-child-pill {
+  position: relative;
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  transition: border-color 0.15s ease;
+}
+
+.mm-child-pill:hover {
+  border-color: var(--node-accent, #1cb0f6);
+  color: var(--text-primary);
+}
+
+.mm-child-pill::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -22px;
+  width: 20px;
+  height: 2px;
+  background: var(--border-color);
+}
+
+/* ==================== MODALS ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.18s ease;
+}
+
+.modal-panel {
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 22px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.modal-close-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ==================== SKELETON SHIMMER ==================== */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ==================== ANIMATIONS ==================== */
+.fade-in {
+  animation: fadeIn 0.26s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.toast-enter {
+  animation: slideToast 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideToast {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==================== GLOSSARY TABLE ==================== */
+.glossary-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.glossary-table th {
+  font-family: 'Cairo', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: right;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+.glossary-table td {
+  padding: 13px 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-color);
+}
+.glossary-table tr:last-child td {
+  border-bottom: none;
+}
+.glossary-table tbody tr:hover td {
+  background: var(--bg-hover);
+}
+
+/* Checkoff item in night-before summary */
+.quick-item-checked {
+  opacity: 0.68;
+}
+.quick-item-checked .quick-item-text {
+  text-decoration: line-through;
+}
+
+/* ==================== PRINT STYLES ==================== */
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}
